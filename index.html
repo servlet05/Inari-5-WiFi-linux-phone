@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INARI 5 • Linux Mobile E-Ink Edition</title>
+  <style>
+    :root {
+      --bg: #f6f6f4;
+      --paper: #ffffff;
+      --ink: #111111;
+      --muted: #4a4a4a;
+      --line: #111111;
+      --soft: #e9e9e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(0,0,0,0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .halftone {
+      background-image: radial-gradient(var(--ink) 1px, transparent 1px);
+      background-size: 5px 5px;
+    }
+
+    /* Top Status Bar (E-Ink Style) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--paper);
+      border-bottom: 2px solid var(--line);
+      padding: 0.7rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .led-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d92b2b;
+      border: 1.5px solid var(--line);
+      display: inline-block;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.35rem 0.7rem;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav a:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      margin-bottom: 2.5rem;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .hero-copy {
+      padding: 2.5rem 2.2rem;
+      border-right: 2px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.65rem;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      width: fit-content;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+      max-width: 52ch;
+    }
+
+    .spec-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .pill {
+      border: 1.5px solid var(--line);
+      padding: 0.65rem 0.85rem;
+      background: var(--bg);
+    }
+
+    .pill small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pill strong {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.25rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 2px solid var(--line);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-secondary {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .btn:hover {
+      opacity: 0.88;
+    }
+
+    .hero-media {
+      padding: 1.5rem;
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-media img {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      cursor: zoom-in;
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 0.65rem;
+      margin: 3rem 0 1.5rem;
+      gap: 1rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.65rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    .section-header span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Problem & Benefits Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      padding: 1.5rem;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .card ul {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .card li {
+      padding-left: 1.25rem;
+      position: relative;
+      font-size: 0.95rem;
+    }
+
+    .card li::before {
+      content: "■";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 0.75rem;
+    }
+
+    /* Showcase Posters Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+
+    .poster-card {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      box-shadow: 5px 5px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .poster-top {
+      padding: 0.65rem 1rem;
+      border-bottom: 2px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--bg);
+    }
+
+    .poster-img-wrap {
+      padding: 1rem;
+      background: var(--paper);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .poster-img-wrap img {
+      width: 100%;
+      height: auto;
+      border: 1.5px solid var(--line);
+      cursor: zoom-in;
+      transition: transform 0.15s ease;
+    }
+
+    .poster-img-wrap img:hover {
+      transform: scale(1.008);
+    }
+
+    .poster-caption {
+      padding: 0.9rem 1rem;
+      border-top: 1.5px solid var(--line);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Installation Steps Bar */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .step-box {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      padding: 1.1rem;
+    }
+
+    .step-num {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .step-box h4 {
+      font-size: 0.98rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .step-box p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    code {
+      display: block;
+      margin-top: 0.5rem;
+      padding: 0.4rem 0.55rem;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(17, 17, 17, 0.9);
+      padding: 1.5rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 92vw;
+      max-height: 92vh;
+      background: var(--paper);
+      border: 3px solid var(--paper);
+      padding: 0.5rem;
+    }
+
+    .lightbox-inner img {
+      max-width: 88vw;
+      max-height: 84vh;
+      display: block;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--line);
+      font-weight: 900;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+
+    footer {
+      border-top: 2px solid var(--line);
+      background: var(--paper);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .grid-2,
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy {
+        border-right: none;
+        border-bottom: 2px solid var(--line);
+      }
+
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .steps-grid,
+      .spec-pills {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="led-dot" aria-hidden="true"></span>
+      <span>INARI 5 • LINUX MOBILE</span>
+    </div>
+    <nav>
+      <a href="#demo">Product Demo</a>
+      <a href="#specs">Ficha Técnica</a>
+      <a href="#usos">Casos de Uso</a>
+      <a href="#instalacion">Instalación</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div>
+          <span class="badge">Proyecto DIY • Arquitectura x86 Abierta</span>
+          <h1>El Santo Grial del Linux Móvil</h1>
+          <p class="hero-sub">
+            Una mini-tablet industrial <strong>Inari 5 WiFi</strong> transformada en un smartphone Linux completo de 5 pulgadas con <strong>MX Linux</strong> y una interfaz táctil estilo <strong>E-Ink</strong> sin distracciones.
+          </p>
+
+          <div class="spec-pills">
+            <div class="pill">
+              <small>Procesador</small>
+              <strong>Intel Atom x86</strong>
+            </div>
+            <div class="pill">
+              <small>Memoria</small>
+              <strong>2 GB RAM DDR3</strong>
+            </div>
+            <div class="pill">
+              <small>Pantalla</small>
+              <strong>5.0" Táctil Compacta</strong>
+            </div>
+            <div class="pill">
+              <small>Sistema &amp; UI</small>
+              <strong>MX Linux + Tema E-Ink</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#instalacion" class="btn btn-primary">Ver Proceso de Instalación</a>
+          <a href="#specs" class="btn btn-secondary">Especificaciones</a>
+        </div>
+      </div>
+
+      <div class="hero-media halftone">
+        <img src="poster.jpg" alt="Póster promocional El Santo Grial del Linux Móvil en Inari 5" data-zoom />
+      </div>
+    </section>
+
+    <!-- PROBLEMA Y BENEFICIOS -->
+    <section id="specs">
+      <div class="section-header">
+        <h2>Ficha Técnica &amp; Propuesta de Valor</h2>
+        <span>Haz clic en cualquier lámina para ampliar</span>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3>El Problema que Resuelve</h3>
+          <ul>
+            <li><strong>Sistemas móviles cerrados:</strong> Los teléfonos convencionales limitan el acceso raíz, la terminal real y la ejecución nativa de herramientas de escritorio.</li>
+            <li><strong>Alternativas Linux costosas o lentas:</strong> Muchos smartphones Linux comerciales tienen precios altos, hardware ARM limitado o falta de paquetes x86.</li>
+            <li><strong>Solución práctica:</strong> Reutiliza hardware robusto y económico (Inari 5 WiFi) para llevar Debian/MX Linux completo en el bolsillo.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Beneficios Clave</h3>
+          <ul>
+            <li><strong>Linux de escritorio real:</strong> Ejecuta paquetes <code>.deb</code>, scripts en Bash/Python, SSH y LibreOffice sin emulación.</li>
+            <li><strong>Fluidez en 2 GB de RAM:</strong> La ligereza de MX Linux junto al tema monocromático E-Ink reduce el consumo gráfico al mínimo.</li>
+            <li><strong>Enfoque sin distracciones:</strong> Interfaz de alto contraste en blanco y negro diseñada para productividad, lectura y trabajo técnico.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="gallery-grid" style="margin-top: 1.75rem;">
+        <figure class="poster-card">
+          <div class="poster-top">
+            <span>Lámina 01 • Ficha de Producto</span>
+            <span>Specs &amp; Beneficios</span>
+          </div>
+          <div class="poster-img-wrap">
+            <img src="specs.jpg" alt="Product Sheet con especificaciones y beneficios del Inari 5 Linux Mobile" data-zoom />
+          </div>
+          <figcaption class="poster-caption">
+            Resumen técnico completo: hardware base Inari 5, beneficios clave y casos de uso ideales.
+          </figcaption>
+        </figure>
+
+        <figure class="poster-card" id="usos">
+          <div class="poster-top">
+            <span>Lámina 02 • Escenarios Reales</span>
+            <span>Collage de Usos</span>
+          </div>
+          <div class="poster-img-wrap">
+            <img src="usos.jpg" alt="Collage de usos en campo, oficina, desarrollo y control diario" data-zoom />
+          </div>
+          <figcaption class="poster-caption">
+            Aplicaciones prácticas: diagnóstico de redes en campo, escritura sin distracciones, desarrollo de scripts y utilidades diarias.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PRODUCT DEMO -->
+    <section id="demo">
+      <div class="section-header">
+        <h2>Product Demo • Interfaz Móvil E-Ink</h2>
+        <span>3 vistas principales del entorno táctil</span>
+      </div>
+
+      <figure class="poster-card wide">
+        <div class="poster-top">
+          <span>Lámina 03 • Presentación de Interfaz</span>
+          <span>Inicio • Cajón de Apps • Panel Rápido</span>
+        </div>
+        <div class="poster-img-wrap">
+          <img src="demo.jpeg" alt="Product demo mostrando las tres pantallas principales del sistema en el Inari 5" data-zoom />
+        </div>
+        <figcaption class="poster-caption">
+          Vista comparativa de la pantalla de bloqueo/inicio, el buscador con cajón de aplicaciones completas (LibreOffice, Terminal, ImageMagick) y el panel de ajustes rápidos con modo E-Ink.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- PROCESO DE INSTALACIÓN -->
+    <section id="instalacion">
+      <div class="section-header">
+        <h2>Cómo se Logró • Proceso de Transformación</h2>
+        <span>De Windows embebido a MX Linux móvil</span>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <span class="step-num">PASO 01</span>
+          <h4>Arranque por USB</h4>
+          <p>Conexión de memoria booteable mediante adaptador Micro-USB OTG e inicio desde BIOS Insyde.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">PASO 02</span>
+          <h4>Formateo e Instalación</h4>
+          <p>Particionado limpio del almacenamiento interno e instalación base de MX Linux x86.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">PASO 03</span>
+          <h4>Script en Terminal</h4>
+          <p>Ejecución automatizada para instalar dependencias, lanzador táctil y tema monocromático.</p>
+          <code>sudo ./install-eink-theme.sh</code>
+        </div>
+        <div class="step-box">
+          <span class="step-num">PASO 04</span>
+          <h4>Entorno Listo</h4>
+          <p>Sistema optimizado para uso táctil vertical de 5 pulgadas con bajo consumo de memoria.</p>
+        </div>
+      </div>
+
+      <figure class="poster-card wide">
+        <div class="poster-top">
+          <span>Lámina 04 • Guía Visual Paso a Paso</span>
+          <span>USB Boot → Formateo → Terminal → Resultado</span>
+        </div>
+        <div class="poster-img-wrap">
+          <img src="instalacion.jpg" alt="Infografía paso a paso del proceso de instalación de MX Linux y script E-Ink" data-zoom />
+        </div>
+        <figcaption class="poster-caption">
+          Flujo completo de conversión del dispositivo desde el arranque por USB OTG hasta la ejecución del script en terminal.
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer>
+    INARI 5 WIFI • INTEL ATOM • 2GB RAM • MX LINUX + INTERFAZ E-INK • PROYECTO DIY 2026
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxClose" type="button">CERRAR ✕</button>
+      <img id="lightboxImg" src="" alt="Imagen ampliada" />
+    </div>
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    document.querySelectorAll('img[data-zoom]').forEach((img) => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightboxImg.src = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+        closeLightbox();
+      }
+    });
+  </script>
+</body>
+</html>
